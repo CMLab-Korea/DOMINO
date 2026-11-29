@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DOMINO · Interactive Supplement</title>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>DOMINO · Project Page</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f3f9ff;color:#183757;font:16px system-ui,sans-serif}main{text-align:center;padding:1rem}</style></head>
 <body><main><h1>DOMINO</h1><p id="state" role="status">Loading the interactive project page…</p><noscript>JavaScript is required to run the interactive demonstrations.</noscript></main>
 <script>
@@ -13,7 +13,12 @@
       return r.arrayBuffer();
     }));
     const stream = new Blob(parts).stream().pipeThrough(new DecompressionStream('gzip'));
-    const page = await new Response(stream).text();
+    let page = await new Response(stream).text();
+    const creditsOriginal = "<p class=\"project-affiliations\"><span><sup>1<\/sup> Chung-Ang University<\/span><span><sup>2<\/sup> NAVER AI Lab<\/span><\/p>";
+    if (!page.includes(creditsOriginal)) throw new Error('Affiliation markup unavailable.');
+    page = page.replace(creditsOriginal, "<div class=\"project-affiliation-logos\" aria-label=\"Affiliations\">\n  <figure class=\"affiliation-card\"><img src=\"./cmlab.png\" width=\"1915\" height=\"658\" alt=\"CMLab\"><figcaption><sup>1<\/sup> Chung-Ang University<\/figcaption><\/figure>\n  <figure class=\"affiliation-card\"><img src=\"./naver-ai-lab.png\" width=\"415\" height=\"132\" alt=\"NAVER AI Lab\"><figcaption><sup>2<\/sup> NAVER AI Lab<\/figcaption><\/figure>\n<\/div>")
+      .replace(/Interactive Supplement/gi, 'Project Page')
+      .replace('<\/head>', "<style>\n.project-affiliation-logos{display:flex;flex-wrap:wrap;gap:.54rem;margin:.72rem 0 .65rem}\n.project-affiliation-logos .affiliation-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;margin:0;padding:.52rem .72rem .48rem;min-width:130px;border:1px solid #cce1f2;border-radius:12px;background:linear-gradient(180deg,#fff,#f5faff);box-shadow:0 2px 6px rgba(24,61,98,.06)}\n.affiliation-card img{display:block;width:100%;height:35px;max-width:120px;object-fit:contain}\n.affiliation-card figcaption{font-size:.74rem;font-weight:650;line-height:1.25;color:#334f6b}\n.affiliation-card figcaption sup{color:#346ca2;margin-right:.1rem}\n@media(max-width:620px){.project-affiliation-logos{justify-content:inherit;gap:.45rem}.project-affiliation-logos .affiliation-card{min-width:120px;padding:.45rem .52rem}.affiliation-card img{height:30px;max-width:103px}}\n<\/style>" + '<\/head>');
     if (!page.includes('id="citation"') || !page.includes('</html>')) throw new Error('Incomplete page');
     document.open();
     document.write(page);
