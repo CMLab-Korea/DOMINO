@@ -19,6 +19,26 @@
     page = page.replace(creditsOriginal, "<div class=\"project-affiliation-logos\" aria-label=\"Affiliations\">\n  <figure class=\"affiliation-card\"><img src=\"./cmlab.png\" width=\"1915\" height=\"658\" alt=\"CMLab\"><figcaption><sup>1<\/sup> Chung-Ang University<\/figcaption><\/figure>\n  <figure class=\"affiliation-card\"><img src=\"./naver-ai-lab.png\" width=\"415\" height=\"132\" alt=\"NAVER AI Lab\"><figcaption><sup>2<\/sup> NAVER AI Lab<\/figcaption><\/figure>\n<\/div>")
       .replace(/Interactive Supplement/gi, 'Project Page')
       .replace('<\/head>', "<style>\n.project-affiliation-logos{display:flex;flex-wrap:wrap;gap:.54rem;margin:.72rem 0 .65rem}\n.project-affiliation-logos .affiliation-card{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.28rem;margin:0;padding:.52rem .72rem .48rem;min-width:130px;border:1px solid #cce1f2;border-radius:12px;background:linear-gradient(180deg,#fff,#f5faff);box-shadow:0 2px 6px rgba(24,61,98,.06)}\n.affiliation-card img{display:block;width:100%;height:35px;max-width:120px;object-fit:contain}\n.affiliation-card figcaption{font-size:.74rem;font-weight:650;line-height:1.25;color:#334f6b}\n.affiliation-card figcaption sup{color:#346ca2;margin-right:.1rem}\n@media(max-width:620px){.project-affiliation-logos{justify-content:inherit;gap:.45rem}.project-affiliation-logos .affiliation-card{min-width:120px;padding:.45rem .52rem}.affiliation-card img{height:30px;max-width:103px}}\n<\/style>" + '<\/head>');
+
+    const labHome = 'https://cmlab-korea.github.io/index.html';
+    const repo = 'https://github.com/CMLab-Korea/arXiv-DOMINO';
+    const codeButton = /<button type="button" data-soon="GitHub" aria-label="Code on GitHub">([^\n]*?)<\/button>/;
+    const labCard = /<figure class="affiliation-card">(<img src="\.\/cmlab\.png"[^\n]*?)<\/figure>/;
+    const footerTop = '<a href="#top">Back to top</a></div></footer>';
+    if (!labCard.test(page) || !codeButton.test(page) || !page.includes(footerTop)) throw new Error('Project link markup unavailable.');
+    page = page
+      .replace(labCard, (_match, contents) => `<a class="affiliation-home" href="${labHome}" target="_blank" rel="noopener noreferrer" aria-label="CMLab homepage"><figure class="affiliation-card">${contents}</figure></a>`)
+      .replace(codeButton, (_match, contents) => `<a class="project-code" href="${repo}" target="_blank" rel="noopener noreferrer" aria-label="Code on GitHub">${contents}</a>`)
+      .replace(footerTop, '<div class="project-footer-links"><img class="project-pageviews" src="https://visitor-badge.laobi.icu/badge?page_id=cmlab-korea.domino&amp;left_text=Pageviews&amp;right_color=%230D207F" referrerpolicy="no-referrer" decoding="async" alt="DOMINO page views"><a href="#top">Back to top</a></div></div></footer>')
+      .replace('</head>', `<style>
+.affiliation-home{display:inline-flex;text-decoration:none;color:inherit;border-radius:12px}
+.affiliation-home:hover .affiliation-card{border-color:#89b2d7;background:#edf6ff}
+.project-links .project-code{display:inline-flex;align-items:center;gap:.48em;padding:.48em .88em;border:1px solid #abc9e6;border-radius:100px;background:#eaf4ff;color:#13375b;font:inherit;font-weight:650;text-decoration:none}
+.project-links .project-code:hover{background:#deedfc}
+.affiliation-home:focus-visible,.project-code:focus-visible{outline:2px solid #346ca2;outline-offset:3px}
+.page-foot .wrap,.project-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
+.project-pageviews{height:20px;width:auto;display:block}
+</style></head>`);
     if (!page.includes('id="citation"') || !page.includes('</html>')) throw new Error('Incomplete page');
     document.open();
     document.write(page);
