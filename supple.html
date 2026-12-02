@@ -39,6 +39,11 @@
 .page-foot .wrap,.project-footer-links{display:flex;align-items:center;flex-wrap:wrap;gap:.6rem 1rem}
 .project-pageviews{height:20px;width:auto;display:block}
 </style></head>`);
+    // Update paper metadata without rewriting bundled demo assets.
+    page = page
+      .replace(/<button type="button" data-soon="arXiv">([^\n]*?)<\/button>/, "<a class=\"project-code\" href=\"https://arxiv.org/abs/2611.39488\" target=\"_blank\" rel=\"noopener noreferrer\" aria-label=\"Read the paper on arXiv\">$1</a>")
+      .replace("<p>arXiv identifier and publication date will be added once available.</p>", "<p>Read the <a href=\"https://arxiv.org/abs/2611.39488\">arXiv preprint</a> or copy the BibTeX below.</p>")
+      .replace(/(<code id="domino-bibtex">)[^<]*(<\/code>)/, (_match, open, close) => open + "@misc{sung2026domino,\n  title = {{DOMINO}: A Cause-and-Effect-Aware Graph-based Agent and Real-World Benchmark for Physically Plausible Multi-Turn Image Editing},\n  author = {Sung, Jeahun and Choi, Seungho and Kim, Taekyung and Oh, Jihyong},\n  year = {2026},\n  eprint = {2611.39488},\n  archivePrefix = {arXiv},\n  primaryClass = {cs.CV},\n  url = {https://arxiv.org/abs/2611.39488}\n}" + close);
     if (!page.includes('id="citation"') || !page.includes('</html>')) throw new Error('Incomplete page');
     document.open();
     document.write(page);
